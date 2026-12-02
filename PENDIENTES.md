@@ -1,5 +1,11 @@
 # Tareas pendientes
 
+## URGENTE · Seguridad (2 dic 2026)
+
+- [ ] **Ejecutar `supabase/migrations/rls_cinco_tablas.sql`** en el SQL Editor del proyecto «Mifinanzas»: pone el candado (RLS) a 5 tablas que estaban abiertas a cualquiera (aviso de Supabase del 28 nov): `colchon_movimientos`, `viajes`, `viajes_items`, `prestamos` y `prestamos_pagos`. Cada usuario ve solo lo suyo (por `usuario_id`). Probado en local. Antes de ejecutarlo, mirar con la consulta de solo leer que no tengan ya otras reglas abiertas ni filas sin `usuario_id`.
+- [ ] Avisos menores del mismo informe: la función `generar_gastos_fijos` sin `search_path` fijo, y la protección contra contraseñas filtradas desactivada en Auth (en el plan gratis puede no estar disponible).
+
+
 Lista viva: al empezar una conversación nueva, leer esto y `CLAUDE.md`. Al terminar algo, quitarlo de aquí.
 
 ## Del usuario (en el ordenador)
