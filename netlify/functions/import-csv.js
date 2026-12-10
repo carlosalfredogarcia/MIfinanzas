@@ -6,7 +6,7 @@
 //   2) Lista de conceptos (extraída con el índice correcto) → nombre simplificado + categoría.
 //   Fechas e importes los parsea JS puro; sin heurístico propio de detección de columnas.
 
-const { CATS_DEFAULT, NO_CACHE, obtenerUsuario, MODELO_IMPORTAR: MODELO } = require('../lib/comun')
+const { CATS_DEFAULT, NO_CACHE, obtenerUsuario, MODELO_IMPORTAR: MODELO, puedeImportar, NO_PERMITIDO } = require('../lib/comun')
 
 // Detecta si una línea es la cabecera MiFinanza y devuelve los índices de columna,
 // o null si no lo es. Tolera BOM, distintas codificaciones de "Categoría",
@@ -109,6 +109,7 @@ exports.handler = async (event) => {
   if (!usuario) {
     return { statusCode: 401, headers: NO_CACHE, body: JSON.stringify({ error: 'No autorizado' }) }
   }
+  if (!puedeImportar(usuario)) return NO_PERMITIDO
 
   let body
   try {

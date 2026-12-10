@@ -45,7 +45,6 @@ Ver las 10 categorías
 Gasto
 Ingreso
 Gasto fijo
-Importar
 MENÚ
 Metas
 Gastos fijos

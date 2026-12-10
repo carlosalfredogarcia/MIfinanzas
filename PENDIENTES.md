@@ -66,6 +66,10 @@ Lista viva: al empezar una conversación nueva, leer esto y `CLAUDE.md`. Al term
 
 ## De Claude (cuando el usuario lo pida)
 
+- **Importar, solo para Carlos** (10/12/2026): el botón y la función del servidor solo funcionan con su cuenta
+  (huella SHA-256 del correo en public/js/comun.js y netlify/lib/comun.js; para abrírselo a alguien más, añadir su huella
+  en los dos). Sin límites ni avisos de límite (SIN_LIMITES en movimientos.js; tarjeta «plan» de Perfil oculta).
+
 - **Sesión de inglés** (al final, cuando el usuario diga que hemos terminado): traducir en js/idioma-en.js todo lo
   nuevo desde el 24/11 (`cd tests && INGLES=1 RECOGER=1 npm test` → tests/sin-traducir.txt) y pasar `INGLES=1 npm test`.
 

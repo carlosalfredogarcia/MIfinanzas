@@ -1,3 +1,5 @@
+// Mientras solo importa Carlos (10/12/2026), sin límites de importación ni avisos de límite
+const SIN_LIMITES = true;
 // mifinanza-movimientos.html — se carga al final de la página, después de auth.js
 window.moneda = localStorage.getItem('moneda') || '$'
 const _color = localStorage.getItem('color'); if (_color) document.documentElement.style.setProperty('--accent', _color)
@@ -616,7 +618,7 @@ async function guardarRevisionVoz() {
   // ── Comprobar premium y límite de importación ──────────────────────────
   const { data: perfilRows } = await dbClient.from('perfil').select('premium, codigos_usados, limite_importacion').eq('usuario_id', uid).limit(1);
   const perfilRow    = perfilRows?.[0] || {};
-  const isPremium    = perfilRow.premium === true;
+  const isPremium    = SIN_LIMITES || perfilRow.premium === true;
   const codigosUsados = parseCodigosUsados(perfilRow.codigos_usados);
   // Límite base 200 + 200 por cada código de desbloqueo aplicado
   const LIMITE_BASE  = perfilRow.limite_importacion ?? 200;
@@ -943,6 +945,8 @@ function toast(msg, tipo = 'ok') {
 
 
 async function abrirImportarCSV() {
+  // Solo la cuenta de Carlos importa por ahora (y sin límites ni contador)
+  if (!(await MF.puedeImportar())) return;
 
   document.getElementById('csv-estado').textContent = 'Elige el extracto de tu banco (PDF, Excel o CSV) o capturas y fotos de tus gastos. La app saca los movimientos sola; revisa las categorías antes de guardar.';
   document.getElementById('csv-btn-seleccionar').style.display = 'block';
@@ -953,6 +957,7 @@ async function abrirImportarCSV() {
   const texto = document.getElementById('csv-uso-texto');
   const barra = document.getElementById('csv-uso-barra');
   wrap.style.display = 'none';
+  if (SIN_LIMITES) return;
   try {
     const uid = window.currentUserId;
     if (!uid) return;
@@ -1088,7 +1093,7 @@ async function procesarDocumentos(archivos) {
     const uid = window.currentUserId;
     const { data: pf } = await dbClient.from('perfil').select('premium, codigos_usados, limite_importacion').eq('usuario_id', uid).limit(1);
     const p = pf?.[0] || {};
-    if (p.premium !== true) {
+    if (!SIN_LIMITES && p.premium !== true) {
       const [g, i] = await Promise.all([
         dbClient.from('gastos').select('*', { count: 'exact', head: true }).eq('usuario_id', uid).eq('origen', 'importado'),
         dbClient.from('ingresos').select('*', { count: 'exact', head: true }).eq('usuario_id', uid).eq('origen', 'importado')
@@ -1180,7 +1185,7 @@ async function procesarArchivoCSV(input) {
     const uid = window.currentUserId;
     const { data: perfilRowsCSV } = await dbClient.from('perfil').select('premium, codigos_usados, limite_importacion').eq('usuario_id', uid).limit(1);
     const perfilRowCSV   = perfilRowsCSV?.[0] || {};
-    const isPremiumCSV   = perfilRowCSV.premium === true;
+    const isPremiumCSV   = SIN_LIMITES || perfilRowCSV.premium === true;
     const codigosCSV     = parseCodigosUsados(perfilRowCSV.codigos_usados);
     const limiteBaseCSV  = perfilRowCSV.limite_importacion ?? 200;
     const limiteTotalCSV = limiteBaseCSV + codigosCSV.length * 200;

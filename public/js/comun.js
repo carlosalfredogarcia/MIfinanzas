@@ -58,5 +58,25 @@
     }
   }
 
-  window.MF = { CATS_DEFAULT, CATS_GASTO, dinero, esc, pad, fechaLocal, sinEmoji, emoji, cargarScript, todas }
+  // Importar extractos (usa la IA y cuesta dinero): de momento solo para la cuenta de Carlos (10/12/2026).
+  // Se guarda la huella SHA-256 del correo, no el correo (el repositorio es público). El servidor lo comprueba también.
+  const HUELLAS_IMPORTAR = ['7ef7ecada46428dd72ad31db5193974a5134f8bd55f933a4a0de32f9c801b947']
+  let _puedeImportar = null
+  function puedeImportar() {
+    if (window.__IMPORTAR_PRUEBAS__) return Promise.resolve(true)
+    return _puedeImportar || (_puedeImportar = new Promise(ok => {
+      let n = 0
+      const mirar = () => {
+        const correo = String(window.currentUserEmail || '').trim().toLowerCase()
+        if (!correo) return ++n < 100 ? setTimeout(mirar, 100) : ok(false)
+        if (!window.crypto || !crypto.subtle) return ok(false)
+        crypto.subtle.digest('SHA-256', new TextEncoder().encode(correo))
+          .then(b => ok(HUELLAS_IMPORTAR.includes([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''))))
+          .catch(() => ok(false))
+      }
+      mirar()
+    }))
+  }
+
+  window.MF = { CATS_DEFAULT, CATS_GASTO, dinero, esc, pad, fechaLocal, sinEmoji, emoji, cargarScript, todas, puedeImportar }
 })()

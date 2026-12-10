@@ -21,10 +21,12 @@ async function cerrarNavegador() {
   if (RECOGER) fs.writeFileSync(path.join(__dirname, 'sin-traducir.txt'), [...sinTraducir].sort().join('\n') + '\n')
 }
 
-async function abrir(pagina, { datos = {}, ancho = 390, alto = 844, espera = 1800, sinSesion = false, idioma = 'es', guia = false } = {}) {
+async function abrir(pagina, { datos = {}, ancho = 390, alto = 844, espera = 1800, sinSesion = false, idioma = 'es', guia = false, importar = false } = {}) {
   const ctx = await (await lanzar()).newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: 1, locale: 'es-ES', timezoneId: 'Europe/Madrid' })
-  await ctx.addInitScript(([d, hoy, sinSesion, recoger, idioma, guia]) => {
+  await ctx.addInitScript(([d, hoy, sinSesion, recoger, idioma, guia, importar]) => {
     window.__SIN_SESION__ = sinSesion
+    // Importar solo lo ve la cuenta de Carlos: en las pruebas que importan se activa así
+    window.__IMPORTAR_PRUEBAS__ = importar
     localStorage.setItem('idioma', idioma)
     // La guía de bienvenida sale la primera vez; en las pruebas solo cuando se pide
     if (!guia) localStorage.setItem('guiaVista', '1')
@@ -36,7 +38,7 @@ async function abrir(pagina, { datos = {}, ancho = 390, alto = 844, espera = 180
     window.__DATA__ = d
     localStorage.setItem('moneda', '€')
     if (!navigator.clipboard) Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => window.__CLIP || '', writeText: async t => { window.__CLIP = t } } })
-  }, [datos, HOY, sinSesion, !!RECOGER, idioma, guia])
+  }, [datos, HOY, sinSesion, !!RECOGER, idioma, guia, importar])
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url())
     if (u.hostname === 'cdn.jsdelivr.net' && u.pathname.includes('supabase')) return r.fulfill({ contentType: 'text/javascript', body: STUB })

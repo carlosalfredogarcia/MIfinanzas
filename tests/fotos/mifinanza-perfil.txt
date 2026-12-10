@@ -21,13 +21,6 @@ IDIOMA
 🇪🇸 Español
 🇬🇧 English
 TU PLAN
-Gratis
-Gratis
-
-Todo MiFinanzas es gratis. La importación de extractos del banco incluye 200 movimientos.
-
-Movimientos importados
-8 de 200
 MIS CATEGORÍAS
 🛒
 Supermercado
@@ -85,7 +78,6 @@ Deshacer
 Gasto
 Ingreso
 Gasto fijo
-Importar
 MENÚ
 Metas
 Gastos fijos

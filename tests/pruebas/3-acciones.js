@@ -90,7 +90,7 @@ module.exports = [
   {
     nombre: 'importar capturas y un extracto en PDF: se leen por trozos y sin repetir movimientos',
     async prueba(t) {
-      const pg = await t.abrir('mifinanza-movimientos.html', { datos: completo() })
+      const pg = await t.abrir('mifinanza-movimientos.html', { datos: completo(), importar: true })
       const pedidas = []
       // El servidor simulado devuelve lo mismo para cada trozo: Mercadona sale una vez aunque aparezca en dos capturas
       await pg.route('**/.netlify/functions/import-doc', r => {
@@ -101,7 +101,8 @@ module.exports = [
       })
       const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
       await pg.evaluate(() => abrirImportarCSV()); await pg.waitForTimeout(500)
-      t.contiene(await pg.$eval('#csv-uso-texto', e => e.textContent), '/ 200')
+      // Sin contador ni aviso de límites
+      t.ok(!(await pg.isVisible('#csv-uso-wrap')), 'Sale el contador de límite')
       await pg.setInputFiles('#csv-file', [1, 2].map(n => ({ name: `captura${n}.png`, mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })))
       await pg.waitForTimeout(1500)
       t.igual(pedidas.length, 2)
@@ -125,13 +126,17 @@ module.exports = [
     },
   },
   {
-    nombre: 'importar: con premium no hay límite',
+    nombre: 'importar: solo para la cuenta de Carlos; los demás no ven el botón ni pueden abrirlo',
     async prueba(t) {
-      const datos = completo(); datos.perfil[0].premium = true
-      const pg = await t.abrir('mifinanza-movimientos.html', { datos })
-      await pg.evaluate(() => abrirImportarCSV()); await pg.waitForTimeout(600)
-      t.contiene(await pg.$eval('#csv-uso-texto', e => e.textContent), 'sin límite')
+      const pg = await t.abrir('mifinanza-movimientos.html', { datos: completo() })
+      await pg.click('.mf-plus'); await pg.waitForTimeout(300)
+      t.ok(!(await pg.isVisible('.mf-acc:has-text("Importar")')), 'Otra cuenta ve «Importar»')
+      await pg.evaluate(() => abrirImportarCSV()); await pg.waitForTimeout(400)
+      t.ok(await pg.$eval('#modal-csv', e => getComputedStyle(e).display === 'none'), 'Otra cuenta puede abrir Importar')
       await pg.context().close()
+      const pf = await t.abrir('mifinanza-perfil.html', { datos: completo() })
+      t.ok(!(await pf.isVisible('#plan')), 'Sigue el aviso del límite de importación en Perfil')
+      await pf.context().close()
     },
   },
   {
@@ -199,7 +204,7 @@ module.exports = [
         t.sinErrores(pg)
         await pg.context().close()
       }
-      const pg = await t.abrir('mifinanza-movimientos.html', { datos: completo() })
+      const pg = await t.abrir('mifinanza-movimientos.html', { datos: completo(), importar: true })
       await pg.click('.mf-plus'); await pg.waitForTimeout(300)
       await pg.click('.mf-acc:has-text("Importar")'); await pg.waitForTimeout(600)
       t.ok(await pg.$eval('#modal-csv', e => getComputedStyle(e).display !== 'none'), 'Importar no abre')
@@ -429,7 +434,7 @@ module.exports = [
       const pg = await t.abrir('inicio.html', { datos: completo(), guia: true, espera: 2500 })
       t.ok(await pg.$('.mfg.mfg-ver'), 'No salió la guía')
       t.igual(await pg.$eval('.mfg-sig', b => b.textContent), 'Siguiente')
-      for (let i = 0; i < 7; i++) { await pg.click('.mfg-sig'); await pg.waitForTimeout(450) }
+      for (let i = 0; i < 6; i++) { await pg.click('.mfg-sig'); await pg.waitForTimeout(450) }
       t.igual(await pg.$eval('.mfg-sig', b => b.textContent), 'Apuntar mi primer gasto')
       await pg.click('.mfg-sig'); await pg.waitForTimeout(900)
       t.ok(await pg.$('.mfa-abierto'), 'No se abrió el apunte')

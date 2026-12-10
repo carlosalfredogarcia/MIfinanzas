@@ -4,7 +4,7 @@
 // Claude devuelve cada movimiento con fecha, concepto corto, categoría, importe y si es gasto o ingreso.
 // Modelo: el de netlify/lib/comun.js (variable IMPORT_MODEL de Netlify).
 
-const { CATS_DEFAULT, NO_CACHE, obtenerUsuario, MODELO_IMPORTAR: MODELO } = require('../lib/comun')
+const { CATS_DEFAULT, NO_CACHE, obtenerUsuario, MODELO_IMPORTAR: MODELO, puedeImportar, NO_PERMITIDO } = require('../lib/comun')
 
 const MAX_TEXTO = 20000                 // caracteres por pieza de texto
 const MAX_IMAGEN = 4.5 * 1024 * 1024    // base64 de una imagen
@@ -17,9 +17,11 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers: NO_CACHE, body: JSON.stringify({ error: 'Método no permitido' }) }
   }
   const token = (event.headers.authorization || event.headers.Authorization || '').replace(/^Bearer\s+/i, '')
-  if (!(await obtenerUsuario(token))) {
+  const usuario = await obtenerUsuario(token)
+  if (!usuario) {
     return { statusCode: 401, headers: NO_CACHE, body: JSON.stringify({ error: 'No autorizado' }) }
   }
+  if (!puedeImportar(usuario)) return NO_PERMITIDO
 
   let body
   try { body = JSON.parse(event.body || '{}') } catch {

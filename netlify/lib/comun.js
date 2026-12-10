@@ -32,4 +32,14 @@ async function obtenerUsuario(token) {
   }
 }
 
-module.exports = { SUPABASE_URL, SUPABASE_KEY, CATS_DEFAULT, MODELO_IMPORTAR, NO_CACHE, obtenerUsuario }
+// Importar (usa la IA y cuesta dinero): solo las cuentas cuya huella SHA-256 del correo esté aquí (10/12/2026: Carlos).
+// Se guarda la huella y no el correo porque el repositorio es público. Mismo valor en public/js/comun.js.
+const HUELLAS_IMPORTAR = ['7ef7ecada46428dd72ad31db5193974a5134f8bd55f933a4a0de32f9c801b947']
+function puedeImportar(usuario) {
+  const correo = String((usuario && usuario.email) || '').trim().toLowerCase()
+  if (!correo) return false
+  return HUELLAS_IMPORTAR.includes(require('crypto').createHash('sha256').update(correo).digest('hex'))
+}
+const NO_PERMITIDO = { statusCode: 403, headers: NO_CACHE, body: JSON.stringify({ error: 'La importación aún no está disponible' }) }
+
+module.exports = { SUPABASE_URL, SUPABASE_KEY, CATS_DEFAULT, MODELO_IMPORTAR, NO_CACHE, obtenerUsuario, puedeImportar, NO_PERMITIDO }

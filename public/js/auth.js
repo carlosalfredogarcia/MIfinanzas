@@ -14,6 +14,7 @@ window.dbClient.auth.getSession()
   .then(({ data: { session } }) => {
     if (session) {
       window.currentUserId = session.user.id
+      window.currentUserEmail = session.user.email || ''
       document.documentElement.style.visibility = 'visible'
       setTimeout(() => document.dispatchEvent(new Event('auth-ready')), 0)
     } else {

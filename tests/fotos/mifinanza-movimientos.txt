@@ -132,7 +132,6 @@ Deshacer
 Gasto
 Ingreso
 Gasto fijo
-Importar
 MENÚ
 Metas
 Gastos fijos

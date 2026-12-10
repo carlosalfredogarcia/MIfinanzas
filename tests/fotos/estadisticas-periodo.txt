@@ -83,7 +83,6 @@ Tu mejor mes fue octubre: ahorraste 55 €. En 2 meses gastaste más de lo que 
 Gasto
 Ingreso
 Gasto fijo
-Importar
 MENÚ
 Metas
 Gastos fijos

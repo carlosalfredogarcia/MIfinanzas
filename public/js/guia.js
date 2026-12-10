@@ -5,7 +5,6 @@
   const PASOS = [
     { img: null, emoji: '👋', tit: 'Bienvenido a MiFinanza', txt: 'Te enseño lo importante en un minuto. Desliza para seguir →' },
     { img: 'apuntar', emoji: '➕', tit: 'Apunta un gasto en 3 toques', txt: 'Toca el botón + de abajo, escribe el importe y elige la categoría. Tus gastos de siempre se repiten con un toque.', nota: '¿Te equivocaste? Toca «Deshacer».' },
-    { img: 'importar', emoji: '🏦', tit: 'O importa tu banco', txt: 'En Movimientos, sube el extracto de tu banco (CSV o Excel). La app clasifica cada movimiento y tú solo revisas y guardas.' },
     { img: 'inicio', emoji: '🏠', tit: 'Tu mes de un vistazo', txt: 'Arriba, lo que te queda este mes. Debajo, a dónde va tu dinero: en qué categorías se te va.' },
     { img: 'estadisticas', emoji: '📊', tit: 'Mira a dónde se va tu dinero', txt: 'En Estadísticas ves cuánto se va en cada categoría: por mes, por período o el año entero.' },
     { img: 'recortar', emoji: '✂️', tit: 'Recorta y avanza', txt: 'En Metas haces tu plan en 4 pasos. Baja los gastos variables (salidas, compras, caprichos) con − / + y mira al momento cuánto ahorras.', nota: 'Cambia y reduce: disfruta y avanza.' },

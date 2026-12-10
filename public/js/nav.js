@@ -126,6 +126,7 @@
     opacity: 0; pointer-events: none; transition: opacity .25s;
   }
   .mf-abierto .mf-velo { opacity: 1; pointer-events: auto; }
+  .mf-acc[hidden] { display: none !important; }
   .mf-acciones {
     position: fixed; z-index: 151; right: max(12px, env(safe-area-inset-right, 0px));
     bottom: calc(14px + 64px + 14px + 56px + 14px + env(safe-area-inset-bottom, 0px));
@@ -203,7 +204,7 @@
       <div class="mf-velo" data-cerrar></div>
       <div class="mf-acciones" id="mf-acciones" role="menu" aria-label="Añadir">
         ${items.map((a, i) => `
-          <button type="button" role="menuitem" tabindex="-1" class="mf-acc" data-i="${i}"
+          <button type="button" role="menuitem" tabindex="-1" class="mf-acc" data-i="${i}" ${a === ACCIONES.csv ? 'data-importar hidden' : ''}
             style="transition-delay:${(items.length - 1 - i) * 35}ms">
             <span class="mf-acc-txt">${a.label}</span>
             <span class="mf-acc-ico" style="background:${a.fondo};border:1px solid ${a.color}55;color:${a.color}">${svg(a.icono, 2.2)}</span>
@@ -224,6 +225,8 @@
       </div>
       <button type="button" class="mf-plus" aria-label="Añadir" aria-haspopup="menu" aria-expanded="false" aria-controls="mf-acciones">${svg('<path d="M12 5v14M5 12h14"/>', 2.6)}</button>`
     document.body.appendChild(raiz)
+    // «Importar» solo aparece en la cuenta que puede importar
+    if (window.MF && MF.puedeImportar) MF.puedeImportar().then(ok => { const b = raiz.querySelector('[data-importar]'); if (ok && b) b.hidden = false })
 
     const plus = raiz.querySelector('.mf-plus')
     const tabMenu = raiz.querySelector('[data-menu]')
