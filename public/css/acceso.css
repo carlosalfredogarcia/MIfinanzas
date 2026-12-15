@@ -277,3 +277,10 @@ html:not([lang="en"]) .idioma [data-idioma="es"], html[lang="en"] .idioma [data-
 .btn-google svg { width: 22px; height: 22px; flex: none; }
 .separador { display: flex; align-items: center; gap: 12px; margin: 18px 0 16px; color: var(--sub); font-size: 13px; font-weight: 600; }
 .separador::before, .separador::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Sin animaciones que no paran nunca (15/12): tenían el móvil trabajando un 22 % todo el rato en esta pantalla.
+   Se queda el giro de «Verificando...», que solo dura mientras carga. */
+body *, body *::before, body *::after { animation-iteration-count: 1 !important; }
+.loading-overlay.visible *, .loading-overlay.visible *::before, .loading-overlay.visible *::after { animation-iteration-count: infinite !important; }
+.loading-overlay:not(.visible) *, .loading-overlay:not(.visible) *::before, .loading-overlay:not(.visible) *::after { animation: none !important; }
+.luz, .cristal::before, .btn-main::before, .btn-main::after, .logo-icon, .logo-icon::before { animation: none !important; }

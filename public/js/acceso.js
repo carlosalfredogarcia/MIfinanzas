@@ -1,7 +1,13 @@
 // index.html — se carga al final de la página, después de auth.js
 const SUPABASE_URL = 'https://gapeweomesgawnodarsp.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_u7ug3SBOsuz2zb56gqBLjw_aLJ0Vvp8'
-const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+// Ninguna petición a Supabase espera más de 15 s: si el servidor no contesta, falla y se avisa
+// (antes se quedaba dando vueltas sin límite)
+const conTiempo = (url, o) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000)
+  return fetch(url, Object.assign({}, o, { signal: c.signal })).finally(() => clearTimeout(t))
+}
+const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: conTiempo } })
 
 let modoRecuperacion = false
 let authListo = false
@@ -31,8 +37,11 @@ async function inicializar() {
     document.getElementById('loading').classList.remove('visible')
     setTab('nueva-clave')
   } else {
-    // Carga normal: verificar sesión existente antes de mostrar el formulario
-    const { data: { session } } = await dbClient.auth.getSession()
+    // Carga normal: verificar sesión existente antes de mostrar el formulario.
+    // Si el servidor tarda, a los 3 s se enseña el formulario igualmente (antes se quedaba en «Verificando...»)
+    const sinEspera = setTimeout(() => document.getElementById('loading').classList.remove('visible'), 3000)
+    const { data: { session } } = await dbClient.auth.getSession().catch(() => ({ data: { session: null } }))
+    clearTimeout(sinEspera)
     if (session) {
       window.location.replace('inicio.html')
       return
@@ -101,7 +110,9 @@ function mensajeAmable(error) {
   if (m.includes('already registered') || m.includes('already been registered')) return 'Este correo ya tiene una cuenta. Entra desde la pestaña «Entrar».'
   if (m.includes('not confirmed')) return 'Aún no has confirmado tu correo. Busca nuestro mensaje en tu bandeja de entrada (o en spam).'
   if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Has hecho varios intentos seguidos. Espera un minuto y vuelve a probar.'
-  if (m.includes('fetch') || m.includes('network')) return 'No hay conexión. Comprueba tu internet e inténtalo otra vez.'
+  if (m.includes('fetch') || m.includes('network') || m.includes('abort')) return navigator.onLine === false
+    ? 'No hay conexión. Comprueba tu internet e inténtalo otra vez.'
+    : 'Nuestro servidor está tardando en contestar. Espera un momento e inténtalo otra vez.'
   if (m.includes('invalid') && m.includes('email') || m.includes('validate email')) return 'Ese correo no parece válido. Revisa que esté bien escrito.'
   if (m.includes('should be different') || m.includes('same password')) return 'La nueva contraseña tiene que ser distinta de la anterior.'
   if (m.includes('password')) return 'La contraseña debe tener al menos 6 caracteres.'

@@ -36,7 +36,8 @@
   }
   const usuario = { id: 'u1', email: 'prueba@correo.com' };
   const auth = {
-    getSession: () => Promise.resolve({ data: { session: window.__SIN_SESION__ ? null : { access_token: 't', user: usuario } } }),
+    // Con window.__CUELGA__ el servidor no contesta nunca (para probar que la app no se queda dando vueltas)
+    getSession: () => window.__CUELGA__ ? new Promise(() => {}) : Promise.resolve({ data: { session: window.__SIN_SESION__ ? null : { access_token: 't', user: usuario } } }),
     getUser: () => Promise.resolve({ data: { user: usuario } }),
     onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; },
     signOut: () => Promise.resolve({}),

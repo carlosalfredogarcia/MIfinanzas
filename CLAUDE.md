@@ -82,7 +82,7 @@ tests/                      pruebas en Chromium con Supabase simulado (ver abajo
 - Rápido: las consultas de una pantalla van juntas en un Promise.all (nunca una detrás de otra) y solo con las
   columnas que se usan; nada de consultas de depuración ni console.log.
 - Móviles viejos y conexiones lentas: nada de `backdrop-filter`/`filter: blur` ni sintaxis más nueva que Chrome 80
-  (`?.` y `??` sí; `||=`, `.at()`, `replaceChildren` no). sw.js guarda copia de todo: red primero, copia si tarda más de 3 s.
+  (`?.` y `??` sí; `||=`, `.at()`, `replaceChildren` no). sw.js guarda copia de todo: red primero, copia si tarda más de 0,7 s. Ninguna petición a Supabase espera más de 15 s (conTiempo en auth.js y acceso.js) y nada se queda dando vueltas sin límite. Sin animaciones `infinite` que no paren.
 - Ningún cálculo usa la IA salvo la importación de extractos (cuesta dinero: no añadir llamadas sin permiso).
 
 ## Pruebas (obligatorias antes de publicar)

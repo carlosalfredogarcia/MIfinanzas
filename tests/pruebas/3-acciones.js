@@ -401,6 +401,27 @@ module.exports = [
     },
   },
   {
+    nombre: 'si el servidor no contesta, la app no se queda dando vueltas',
+    async prueba(t) {
+      // Pantalla de entrar: a los 3 s enseña el formulario aunque la sesión no se haya podido comprobar
+      const pg = await t.abrir('index.html', { sinSesion: true })
+      await pg.context().addInitScript(() => { window.__CUELGA__ = true })
+      await pg.reload(); await pg.waitForTimeout(1000)
+      t.ok(await pg.$eval('#loading', e => e.classList.contains('visible')), 'No sale «Verificando...» al empezar')
+      await pg.waitForTimeout(2600)
+      t.ok(!(await pg.$eval('#loading', e => e.classList.contains('visible'))), 'Sigue en «Verificando...» pasados 3 s')
+      t.ok(await pg.isVisible('#login-email'), 'No se ve el formulario')
+      await pg.context().close()
+      // Dentro de la app: a los 6 s, aviso con «Reintentar» en vez de la pantalla en blanco
+      const pi = await t.abrir('inicio.html', { datos: completo() })
+      await pi.context().addInitScript(() => { window.__CUELGA__ = true })
+      await pi.reload(); await pi.waitForTimeout(6600)
+      t.contiene(await pi.$eval('#mf-sin-conexion', e => e.textContent), 'Está tardando en conectar')
+      t.ok(await pi.isVisible('#mf-sin-conexion button'), 'No sale «Reintentar»')
+      await pi.context().close()
+    },
+  },
+  {
     nombre: 'acceso: mostrar y ocultar la contraseña, aviso amable si falta algo',
     async prueba(t) {
       const pg = await t.abrir('index.html', { sinSesion: true })

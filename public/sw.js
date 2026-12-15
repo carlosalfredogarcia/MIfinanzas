@@ -1,11 +1,12 @@
 // sw.js — copia local de la app para que abra rápido con mala conexión (y sin ella).
-// - Páginas, JS y CSS propios: red primero, pero si tarda más de 3 s se usa la copia guardada.
+// - Páginas, JS y CSS propios: red primero, pero si tarda más de 0,7 s se usa la copia guardada
+//   (antes 3 s por archivo: con mala cobertura cada pantalla tardaba 6 s o más en abrir) y se actualiza por detrás.
 //   Cada respuesta buena se guarda, así la siguiente vez abre aunque la red sea lenta.
 // - Librerías del CDN con versión fija y fuentes: copia guardada primero (no cambian).
 // - Supabase (datos y sesión): nunca pasa por aquí.
 const CACHE = 'mifinanza-v15';
 const ASSETS = ['/fonts/manrope.woff2', '/css/fuente.css', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/favicon.png', '/icon.svg'];
-const ESPERA_RED = 3000;
+const ESPERA_RED = 700;
 
 self.addEventListener('install', e => {
   // skipWaiting incondicional: el nuevo SW toma control inmediatamente
