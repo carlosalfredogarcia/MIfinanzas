@@ -60,14 +60,16 @@
 
   // Importar extractos (usa la IA y cuesta dinero): de momento solo para la cuenta de Carlos (10/12/2026).
   // Se guarda la huella SHA-256 del correo, no el correo (el repositorio es público). El servidor lo comprueba también.
-  const HUELLAS_IMPORTAR = ['7ef7ecada46428dd72ad31db5193974a5134f8bd55f933a4a0de32f9c801b947']
+  const HUELLAS_IMPORTAR = ['ddbc79ae8a463f2869c8312fdad9e795140339ba5b9a2d74b39b34a50fc2559c']
   let _puedeImportar = null
   function puedeImportar() {
     if (window.__IMPORTAR_PRUEBAS__) return Promise.resolve(true)
     return _puedeImportar || (_puedeImportar = new Promise(ok => {
       let n = 0
       const mirar = () => {
-        const correo = String(window.currentUserEmail || '').trim().toLowerCase()
+        let correo = String(window.currentUserEmail || '').trim().toLowerCase()
+        // En Gmail los puntos no cuentan (carlos.alfredo@ = carlosalfredo@): se quitan antes de comparar
+        if (/@(gmail|googlemail)\.com$/.test(correo)) correo = correo.split('@')[0].replace(/\./g, '') + '@gmail.com'
         if (!correo) return ++n < 100 ? setTimeout(mirar, 100) : ok(false)
         if (!window.crypto || !crypto.subtle) return ok(false)
         crypto.subtle.digest('SHA-256', new TextEncoder().encode(correo))

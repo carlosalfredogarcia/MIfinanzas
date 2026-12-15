@@ -34,9 +34,11 @@ async function obtenerUsuario(token) {
 
 // Importar (usa la IA y cuesta dinero): solo las cuentas cuya huella SHA-256 del correo esté aquí (10/12/2026: Carlos).
 // Se guarda la huella y no el correo porque el repositorio es público. Mismo valor en public/js/comun.js.
-const HUELLAS_IMPORTAR = ['7ef7ecada46428dd72ad31db5193974a5134f8bd55f933a4a0de32f9c801b947']
+const HUELLAS_IMPORTAR = ['ddbc79ae8a463f2869c8312fdad9e795140339ba5b9a2d74b39b34a50fc2559c']
 function puedeImportar(usuario) {
-  const correo = String((usuario && usuario.email) || '').trim().toLowerCase()
+  let correo = String((usuario && usuario.email) || '').trim().toLowerCase()
+  // En Gmail los puntos no cuentan: se quitan antes de comparar (igual que en public/js/comun.js)
+  if (/@(gmail|googlemail)\.com$/.test(correo)) correo = correo.split('@')[0].replace(/\./g, '') + '@gmail.com'
   if (!correo) return false
   return HUELLAS_IMPORTAR.includes(require('crypto').createHash('sha256').update(correo).digest('hex'))
 }
