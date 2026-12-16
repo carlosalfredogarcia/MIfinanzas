@@ -1235,3 +1235,11 @@ input[type=number] { -moz-appearance: textfield; }
 .sc-saldo small { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--subtext); }
 .sc-saldo b { font-size: 15px; font-weight: 800; color: var(--green-txt); }
 .pb-musculo { font-size: 15px; letter-spacing: 0; }
+
+/* Seguimiento: dos botones en las pasadas (cubrir con otra / planificar esta), uno encima del otro en móvil */
+.sc-cubrir-caja .sc-cubrir { flex-direction: column; }
+.sc-planificar-btn { width: 100%; }
+.pg-obj { font-size: 11.5px; opacity: .85; }
+.pg-obj { white-space: nowrap; }
+.pg-hoy-l { white-space: nowrap; }
+.pg-ant { font-size: 13.5px; line-height: 1.2; padding: 0 6px; }

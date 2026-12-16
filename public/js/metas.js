@@ -2162,7 +2162,7 @@ function renderTablaComparativa() {
 
     // Qué hace cada botón, dicho claro
     const cubrir = !t.esFijo && t.diff > 0 ? `<div class="sc-cubrir-caja">
-      <div class="sc-cubrir"><button type="button" class="sc-cubrir-btn" onclick="abrirRedistrib(${idx})">Cubrir el gasto con otra categoría</button></div></div>` : ''
+      <div class="sc-cubrir"><button type="button" class="sc-cubrir-btn" onclick="abrirRedistrib(${idx})">Cubrir el gasto con otra categoría</button><button type="button" class="sc-elegir-btn sc-planificar-btn" onclick="planificarCat('${t.catEsc}')">Planificar esta categoría</button></div></div>` : ''
     return `<div class="sc-lista-row-wrap${t.diff > 0 && !t.esFijo ? ' sc-pasada' : ''}"><div class="sc-lista-row sc-lista-row-clickable" onclick="scToggleDetalle('${t.catEsc}',${t.estimado},${t.real})">${labelHtml}${rightHtml}</div>${barra}${cubrir}<div class="sc-det-panel" id="sc-det-panel-${safeId}" style="max-height:${panelMaxH}" data-open="${isOpen?'1':'0'}">${panelContent}</div></div>`
   }
 
@@ -2170,7 +2170,7 @@ function renderTablaComparativa() {
   // Las que se han pasado, aparte y en rojo, con lo que se puede hacer
   const pasadasHtml = !pasadas.length ? '' : `<div class="sc-lista-card sc-card-pasadas">
       <div class="sc-grupo-cab"><span>⚠️ Te has pasado</span><small class="num">${pasadas.length} ${pasadas.length === 1 ? 'categoría' : 'categorías'} · ${fmt(exceso)} de más</small></div>
-      <p class="sc-cubrir-txt sc-cubrir-explica">Cubre lo que te has pasado con el saldo de otra categoría: tú eliges de cuál y cuánto.</p>
+      <p class="sc-cubrir-txt sc-cubrir-explica"><b>Cubrir con otra categoría</b>: lo sacas del saldo de otra, tú eliges de cuál. <b>Planificar esta categoría</b>: le subes lo que le dejas al mes.</p>
       <div class="sc-lista-grupo">${pasadas.map(_filaLista).join('')}</div>
     </div>`
 
@@ -2683,9 +2683,12 @@ function ponerMetaAhorro(pct) {
   }
   actualizarAnalisis()
 }
-// i = -1: empieza por «¿Cuánto quieres ahorrar?»; 0…: directamente en esa categoría
+// Se abre directamente en las categorías (16/12: el usuario no quiere pasar antes por el % de ahorro).
+// El objetivo de ahorro queda en segundo plano: el botón «objetivo de ahorro» del medidor y «← Objetivo de ahorro».
+// Solo si aún no hay ingreso escrito se empieza por esa pantalla (i = -1), que es donde se pide.
 function abrirPlanGuiado(i) {
   if (!filasPlan().length) return
+  if (i < 0 && totalIngresos() > 0) i = 0
   montarPlanGuiado()
   _pgMedida = ![10, 15, 25].includes(Math.round(metaAhorro * 10) / 10)
   _pg.hidden = false
@@ -2725,8 +2728,8 @@ function pintarPlanGuiado(escribiendo) {
   const val = parseFloat(fila.querySelector('.variable-input').value) || 0
   const media = Math.round(gastosOriginal[cat] || 0)
   q('.pg-cuenta').textContent = `${_pgIdx + 1} de ${filas.length}`
-  q('.pg-emoji').textContent = emojiCat(cat)
-  q('.pg-nom').textContent = nombreCat(cat)
+  q('.pg-cuerpo .pg-emoji').textContent = emojiCat(cat)
+  q('.pg-cuerpo .pg-nom').textContent = nombreCat(cat)
   q('.pg-media').innerHTML = media ? `Tu media real: <b>${fmt(media)}</b> al mes${mesesBase.length ? ` <small>(${mesesBase.slice().reverse().join(', ')})</small>` : ''}` : sinHistoria() ? '¿Cuánto crees que gastas aquí al mes?' : 'Aún no tienes gastos aquí'
   if (!escribiendo) q('.pg-inp').value = Math.round(val)
   q('.pg-mon').textContent = window.moneda || '€'
@@ -2755,13 +2758,13 @@ function pintarPlanGuiado(escribiendo) {
   const tope = Math.max(ing, gas, hoy, 1) * 1.04
   const med = q('.pg-med')
   med.className = 'pg-med ' + (!ing ? 'cerca' : gas <= maxGas + 1 ? 'ok' : gas > ing ? 'mal' : 'cerca')
-  q('.pg-hoy-l').textContent = hoy ? 'Tu gasto medio hoy' : 'Aún sin gastos medios'
+  q('.pg-hoy-l').textContent = hoy ? 'Gasto medio hoy' : 'Aún sin gastos medios'
   q('.pg-hoy').textContent = hoy ? fmt(hoy) : ''
-  q('.pg-obj').innerHTML = `ahorrar ${ahorroPct} % <span aria-hidden="true">✏️</span>`
+  q('.pg-obj').innerHTML = `objetivo de ahorro <span aria-hidden="true">✏️</span>`
   q('.pg-med-meta').innerHTML = !ing ? 'Escribe tu ingreso para calcular tu máximo de gastos.'
     : hoy > maxGas
-      ? `Para ahorrar el ${ahorroPct} % (${fmt(Math.round(ing - maxGas))}) tus gastos tienen que <b>bajar a ${fmt(maxGas)}</b>.`
-      : `Para ahorrar el ${ahorroPct} % (${fmt(Math.round(ing - maxGas))}) tus gastos <b>no pueden pasar de ${fmt(maxGas)}</b>.`
+      ? `Para ahorrar ${fmt(Math.round(ing - maxGas))} al mes, tus gastos tienen que <b>bajar a ${fmt(maxGas)}</b>.`
+      : `Para ahorrar ${fmt(Math.round(ing - maxGas))} al mes, tus gastos <b>no pueden pasar de ${fmt(maxGas)}</b>.`
   const faltan = gas - maxGas
   q('.pg-gastos').innerHTML = `Tu plan: <b class="pg-plan">${fmt(gas)}</b> ` + (!ing ? ''
     : faltan > 1 ? `<span class="pg-falta">· baja ${fmt(faltan)} más</span>`
@@ -2780,7 +2783,7 @@ function pintarPlanGuiado(escribiendo) {
   const otro = q('.pg-meta-otro input')
   if (document.activeElement !== otro) otro.value = [10, 15, 20, 25, 30].includes(ahorroAhora) ? '' : ahorroAhora
   q('.pg-ant').disabled = false
-  q('.pg-ant').textContent = _pgIdx === 0 ? '← Tu ahorro' : '← Anterior'
+  q('.pg-ant').textContent = _pgIdx === 0 ? '← Objetivo de ahorro' : '← Anterior'
   q('.pg-sig').disabled = false
   q('.pg-sig').textContent = _pgIdx === filas.length - 1 ? 'Terminar ✓' : 'Siguiente →'
 }
@@ -2824,6 +2827,12 @@ function pintarAhorroPG(escribiendo) {
   q('.pg-ant').textContent = '← Anterior'
   q('.pg-sig').disabled = !ing
   q('.pg-sig').textContent = 'Seguir: categoría por categoría →'
+}
+
+// Desde Seguimiento: abre el plan en esa categoría para subirle (o bajarle) lo que se le deja al mes
+function planificarCat(cat) {
+  const i = filasPlan().findIndex(f => f._planCat === cat)
+  if (i >= 0) abrirPlanGuiado(i)
 }
 
 // Terminar: se guarda el plan y sale el banner «Tu plan» en Metas

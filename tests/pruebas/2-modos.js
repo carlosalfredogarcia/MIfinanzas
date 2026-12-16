@@ -56,11 +56,16 @@ module.exports = [
       t.ok(antes > 0, 'No hay categorías pasadas en los datos de prueba')
       // Ya no hay «Cubrir con lo que sobra» ni «Cubrir todo»: solo elegir uno mismo
       t.ok(!(await pg.$('.sc-aviso-pasadas')), 'Sigue «Cubrir todo»')
-      t.igual(await pg.$$eval('.sc-pasada .sc-cubrir button', bs => [...new Set(bs.map(b => b.textContent))]), ['Cubrir el gasto con otra categoría'])
+      t.igual(await pg.$$eval('.sc-pasada .sc-cubrir button', bs => [...new Set(bs.map(b => b.textContent))]), ['Cubrir el gasto con otra categoría', 'Planificar esta categoría'])
+      // «Planificar esta categoría» abre el plan justo en ella
+      const pasada1 = await pg.$eval('.sc-pasada .sc-lista-label', e => e.textContent)
+      await pg.click('.sc-pasada .sc-planificar-btn'); await pg.waitForTimeout(500)
+      t.ok(pasada1.includes(await pg.$eval('.pg-cuerpo .pg-nom', e => e.textContent)), 'No abre el plan en la categoría pasada')
+      await pg.click('.pg-x'); await pg.waitForTimeout(300)
       // Pasadas aparte en rojo, «te quedan» junto a las que tienen saldo, y qué hace cada botón
       t.ok(await pg.isVisible('.sc-card-pasadas'), 'Las pasadas no van aparte')
       t.ok(await pg.isVisible('.sc-bloque-margen .seg-hero + .sc-card-margen'), '«Te quedan» no va con las de saldo')
-      t.contiene(await pg.$eval('.sc-cubrir-explica', e => e.textContent), 'tú eliges de cuál')
+      t.contiene(await pg.$eval('.sc-cubrir-explica', e => e.textContent), 'le subes lo que le dejas al mes')
       // Ver gastos abre los movimientos de la categoría
       await pg.click('.sc-card-margen .sc-ver'); await pg.waitForTimeout(400)
       t.ok(await pg.$eval('.sc-card-margen .sc-det-panel', e => e.dataset.open === '1'), 'Ver gastos no abre')
@@ -112,6 +117,10 @@ module.exports = [
       const pct = () => pg.$eval('.pg-plan', b => parseInt(b.textContent.replace(/\D/g, '')))
       await pg.click('.btn-plan-guiado'); await pg.waitForTimeout(500)
       // Lo primero: cuánto quieres ahorrar (con lo que entra, 5.000)
+      // Se abre directamente en las categorías; el objetivo de ahorro queda en segundo plano («← Objetivo de ahorro»)
+      t.contiene(await pg.$eval('.pg-cuenta', e => e.textContent), '1 de ')
+      t.contiene(await pg.$eval('.pg-ant', e => e.textContent), 'Objetivo de ahorro')
+      await pg.click('.pg-ant'); await pg.waitForTimeout(400)
       t.igual(await pg.$eval('.pg-cuenta', e => e.textContent), 'Tu ahorro')
       t.contiene(await pg.$eval('.pg-ahorro .pg-nom', e => e.textContent), '¿Cuánto quieres ahorrar')
       await pg.click('.pg-a-op[data-op="15"]'); await pg.waitForTimeout(200)
@@ -123,9 +132,12 @@ module.exports = [
       t.contiene(await pg.$eval('.pg-sig', e => e.textContent), 'categoría por categoría')
       await pg.click('.pg-sig'); await pg.waitForTimeout(500)
       t.contiene(await pg.$eval('.pg-cuenta', e => e.textContent), '1 de ')
-      t.contiene(await pg.$eval('.pg-obj', e => e.textContent), 'ahorrar 20 %')
+      t.contiene(await pg.$eval('.pg-obj', e => e.textContent), 'objetivo de ahorro')
+      // 20 % de 5.000: el medidor lo dice en dinero, sin porcentajes
+      t.contiene(await pg.$eval('.pg-med-meta', e => e.textContent), 'Para ahorrar 1.000')
+      t.ok(!(await pg.$eval('.pg-med-meta', e => e.textContent)).includes('%'), 'El medidor sigue hablando en %')
       t.contiene(await pg.$eval('.pg-hoy', e => e.textContent), '€')
-      const nombre1 = await pg.$eval('.pg-nom', e => e.textContent), antes = await pct()
+      const nombre1 = await pg.$eval('.pg-cuerpo .pg-nom', e => e.textContent), antes = await pct()
       await pg.click('.pg-chip:has-text("La mitad")'); await pg.waitForTimeout(300)
       t.ok(await pct() < antes, 'Bajar la categoría no baja el % de gastos')
       t.contiene(await pg.$eval('.pg-gastos', e => e.textContent), 'Tu plan')
@@ -134,7 +146,7 @@ module.exports = [
       // El objetivo se cambia tocándolo
       await pg.click('.pg-obj'); await pg.waitForTimeout(200)
       await pg.click('.pg-meta-chips [data-pct="30"]'); await pg.waitForTimeout(200)
-      t.contiene(await pg.$eval('.pg-obj', e => e.textContent), 'ahorrar 30 %')
+      t.contiene(await pg.$eval('.pg-med-meta', e => e.textContent), 'Para ahorrar 1.500')
       // Restablecer deja todo como antes, y se puede deshacer
       await pg.click('.pg-reset'); await pg.waitForTimeout(300)
       t.igual(await pct(), antes)
@@ -145,7 +157,7 @@ module.exports = [
       t.igual(enLista, await pg.inputValue('.pg-inp'))
       await pg.click('.pg-sig'); await pg.waitForTimeout(500)
       t.contiene(await pg.$eval('.pg-cuenta', e => e.textContent), '2 de ')
-      t.ok((await pg.$eval('.pg-nom', e => e.textContent)) !== nombre1, 'Siguiente no cambia de categoría')
+      t.ok((await pg.$eval('.pg-cuerpo .pg-nom', e => e.textContent)) !== nombre1, 'Siguiente no cambia de categoría')
       await pg.click('.pg-x'); await pg.waitForTimeout(300)
       t.ok(await pg.$eval('.pg', e => e.hidden), 'No se cierra')
       // Desde la barra de iconos se salta a una categoría
@@ -185,7 +197,7 @@ module.exports = [
       await pg.click('.pg-a-op[data-op="10"]'); await pg.waitForTimeout(200)
       await pg.click('.pg-sig'); await pg.waitForTimeout(400)
       t.contiene(await pg.$eval('.pg-media', e => e.textContent), 'crees que gastas')
-      t.contiene(await pg.$eval('.pg-nom', e => e.textContent), 'Alquiler')
+      t.contiene(await pg.$eval('.pg-cuerpo .pg-nom', e => e.textContent), 'Alquiler')
       await pg.fill('.pg-inp', '600'); await pg.waitForTimeout(200)
       await pg.evaluate(() => irPlanGuiado(filasPlan().length - 1)); await pg.click('.pg-sig'); await pg.waitForTimeout(600)
       t.contiene(await pg.$eval('#plan-banner', e => e.textContent), 'Disponible con tu plan')

@@ -17,7 +17,7 @@ Llevas 0 € de 1.352 € · difícil de cumplir · 451 €/mes
 ⚠️ Te has pasado
 3 categorías · 148 € de más
 
-Cubre lo que te has pasado con el saldo de otra categoría: tú eliges de cuál y cuánto.
+Cubrir con otra categoría: lo sacas del saldo de otra, tú eliges de cuál. Planificar esta categoría: le subes lo que le dejas al mes.
 
 🌍 Remesas
 Pasado 120 €
@@ -26,6 +26,7 @@ Pasado 120 €
 Ver gastos
 ▾
 Cubrir el gasto con otra categoría
+Planificar esta categoría
 ⚠️ Gastos Imprevistos
 Pasado 26 €
 📌
@@ -33,6 +34,7 @@ Pasado 26 €
 Ver gastos
 ▾
 Cubrir el gasto con otra categoría
+Planificar esta categoría
 🛒 Supermercado
 Pasado 2 €
 📌
@@ -40,6 +42,7 @@ Pasado 2 €
 Ver gastos
 ▾
 Cubrir el gasto con otra categoría
+Planificar esta categoría
 SALDO DISPONIBLE
 492,50 €
 
