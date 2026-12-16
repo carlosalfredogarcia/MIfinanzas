@@ -10,6 +10,12 @@ Lista viva: al empezar una conversación nueva, leer esto y `CLAUDE.md`. Al term
 
 ## Del usuario (en el ordenador)
 
+- **Ficha de MiFinanza en la Gestión (panel de captación)**: está preparada en `estetica-web`
+  (`src/app/captacion/clientes.ts`) pero falta que Carlos pulse «Merge pull request» en
+  github.com/carlosalfredogarcia/estetica-web/pull/181 (el chat no pudo unirlo). Abierto a 17/12.
+- **Si la app vuelve a tardar en abrir** y sale «Nuestro servidor está tardando en contestar»: mirar el estado del
+  proyecto en Supabase (el 15/12 no se pudo comprobar desde el chat si el lento fue Supabase o su internet).
+
 - **«Continuar con Google»**: configurado en Google Cloud y Supabase, pero el botón está APAGADO (24/11) hasta que
   Google apruebe la app (Google Auth Platform → Público → «Publicar app», con la información de la marca completa).
   Cuando esté aprobada: en public/js/acceso.js poner `GOOGLE_LISTO = true`.
@@ -34,6 +40,38 @@ Lista viva: al empezar una conversación nueva, leer esto y `CLAUDE.md`. Al term
    instalada). Faltan 8: sus 2 dispositivos propios (tablet y otro móvil) + 6 personas reales (grupos de
    testers mutuos, familia, campaña del kit). Los 14 días empiezan con 12 inscritos a la vez; luego pedir
    acceso a producción. No usar cuentas falsas.
+
+## Publicado en `main` (21/11–16/12/2026)
+
+- **Dictado por voz**: en Android la frase ya no se repite (21/11); los céntimos se entienden de todas las formas
+  («12 euros 50», «doce cincuenta», «doce con cinco» = 12,05, «noventa céntimos»…) (16/12).
+- **Landing**: `mifinanzas.alfrega.es/descubre` (la dirección antigua `landing-cine.html` sigue); el kit lleva ahí.
+- **Estadísticas**: resultado + «¿A dónde va tu dinero?» en una tarjeta con barras, sin anillo; 5 categorías y «Ver las N».
+  Supabase corta en 1.000 filas: `MF.todas` las trae todas (Estadísticas, Metas, Perfil).
+- **Rapidez** (21/11 y 15/12): consultas de Inicio a la vez; letra Manrope servida desde la web; sin console.log; la red
+  se espera 0,7 s antes de usar la copia guardada; ninguna petición a Supabase espera más de 15 s; si no hay respuesta,
+  Entrar enseña el formulario a los 3 s y dentro sale «Está tardando en conectar» con Reintentar a los 6 s; la pantalla
+  de entrar sin animaciones continuas.
+- **Acceso**: «Continuar con Google» hecho pero apagado. Recuperar contraseña distingue «sin internet» de «servidor lento».
+- **Movimientos**: al borrar o editar, la pantalla no salta arriba.
+- **Inicio** (24/11): fuera «Salud financiera»; «A dónde va tu dinero» sube con «Ver estadísticas»; saldo más compacto.
+- **Importar** (10 y 15/12): solo la cuenta de Carlos (correo de Gmail sin punto; los puntos de Gmail no cuentan), en la
+  app y en el servidor; sin contador ni avisos de límite; fuera la tarjeta del límite en Perfil y el paso de la guía.
+- **Metas** (23/11–16/12), en este orden:
+  - El ingreso escrito a mano se guarda de verdad (antes la consulta no se enviaba) y tiene «↺ Restablecer».
+  - Tu plan: tarjeta «Disponible con tus gastos reales» (Ingreso / Gastos reales) y, debajo, la misma con el plan
+    («💪 Disponible con tu plan», toda tocable, botón «Planificar tus gastos»). Sin «Siguiente: mi meta».
+  - Quien entra sin datos: «Aún no tenemos tus gastos», cómo funciona la app y plan con lo que cree que gasta.
+  - «Planificar» abre directamente las categorías; el objetivo de ahorro (10/15/25 % o a medida) queda en segundo
+    plano, plegado en una línea del medidor. El medidor habla en dinero.
+  - **Planificar y seguir en la misma pantalla** (16/12): en cada categoría, la meta al mes editable, «Gastado este
+    mes» y «Disponible» (rojo si se pasó), «Subir la meta a X», «Cubrir con otra categoría», «Ver gastos» y arriba
+    «Disponible este mes» de todo. Ocultos (no borrados) los atajos «Como siempre / −10 % / −25 % / La mitad / Nada»
+    y «Necesario / Opcional».
+  - Seguimiento: pasadas aparte en rojo con «Cubrir el gasto con otra categoría» (elige él; al cubrir, los céntimos ya
+    no dejan la categoría pasada) y «Planificar esta categoría»; «Saldo disponible» con gastado en rojo y plan en
+    verde; cada categoría en su cajita con casilla «Saldo» y «Ver gastos».
+- **Pruebas**: de 5 en 5 (~1 min) y las de inglés solo con `INGLES=1`.
 
 ## Publicado en `main` (17–21/11/2026)
 
@@ -65,6 +103,11 @@ Lista viva: al empezar una conversación nueva, leer esto y `CLAUDE.md`. Al term
 - Carlos decidió **un solo QR** para todas las guarderías (sin enlace distinto por guardería).
 
 ## De Claude (cuando el usuario lo pida)
+
+- **¿Quitar la pestaña «Seguimiento» de Metas?** (preguntado el 16/12, sin respuesta): el seguimiento ya está en la
+  pantalla de cada categoría del plan. Si dice que sí, Metas queda en dos pasos («Tu plan» y «Tu meta»).
+- **Abrir la importación a otra cuenta**: añadir la huella SHA-256 de su correo (en minúsculas; si es Gmail, sin
+  puntos) en `public/js/comun.js` y `netlify/lib/comun.js`.
 
 - **Importar, solo para Carlos** (10/12/2026): el botón y la función del servidor solo funcionan con su cuenta
   (huella SHA-256 del correo en public/js/comun.js y netlify/lib/comun.js; para abrírselo a alguien más, añadir su huella

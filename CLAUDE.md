@@ -29,10 +29,10 @@ Solo `public/` se publica en la web; lo demás nunca llega al navegador.
 public/                     lo que ve el usuario (Netlify publica esta carpeta)
   <pantalla>.html           solo la estructura; sus estilos en css/<nombre>.css y su lógica en js/<nombre>.js
     index.html               → acceso        acceso y registro; recuperar contraseña
-    inicio.html              → inicio        panel: saldo del mes, salud financiera, fijos, sparkline
-    mifinanza-movimientos    → movimientos   lista del mes, buscar, filtros, detalle, editar, importar CSV/XLS, descargar
-    mifinanza-estadisticas-v2→ estadisticas  por mes / período / año, anillo de categorías, evolución, última vez
-    mifinanza-metas          → metas         4 pasos: tu dinero → tu plan → tu meta (semáforo) → seguimiento
+    inicio.html              → inicio        panel: saldo del mes (compacto, con sparkline), «A dónde va tu dinero» (→ Estadísticas), fijos, último movimiento. SIN «Salud financiera» (la quitó Carlos, 24/11)
+    mifinanza-movimientos    → movimientos   lista del mes, buscar, filtros, detalle, editar, descargar; importar (CSV/Excel/PDF/fotos) SOLO en la cuenta de Carlos. Al borrar o editar no salta arriba
+    mifinanza-estadisticas-v2→ estadisticas  por mes / período / año; resultado y «¿A dónde va tu dinero?» en UNA tarjeta con barras (sin anillo), 5 categorías + «Ver las N»; evolución; última vez
+    mifinanza-metas          → metas         3 pestañas: Tu plan → Tu meta (semáforo) → Seguimiento. El plan guiado (pantalla completa, una categoría por pantalla) planifica Y sigue: ver .claude/skills/mifinanzas-metas-guia
     mifinanza-fijos          → fijos         gastos fijos: resumen, próximos cobros, duplicados, sugerencias
     mifinanza-prestamos      → prestamos     préstamos a/de otras personas
     mifinanza-perfil         → perfil        nombre, moneda, plan, categorías (renombrar/juntar), cuenta, soporte WhatsApp
@@ -43,7 +43,7 @@ public/                     lo que ve el usuario (Netlify publica esta carpeta)
   js/nav.js                 barra inferior, botón + y menú (todas las pantallas)
   js/apunte.js              hoja rápida de gasto o ingreso (la abre nav.js); se abre rellena con ?texto= o ?accion=gasto&importe=&comercio=
   js/datepicker.js          selector de fechas
-  js/guia.js                guía de bienvenida (8 pasos con capturas de img/landing/); la carga nav.js, sale sola la
+  js/guia.js                guía de bienvenida (7 pasos, sin el de importar, con capturas de img/landing/); la carga nav.js, sale sola la
                             primera vez en Inicio (localStorage guiaVista) y desde Perfil → Guía. En pruebas: abrir(…, { guia: true })
   js/ayuda.js               ayuda de cada pantalla: el botón «Ayuda» (data-ayuda; nav.js descarga este archivo al tocarlo)
                             ilumina cada parte y una burbuja explica qué es. Pasos en PANTALLAS (de momento solo Inicio)
@@ -83,6 +83,31 @@ tests/                      pruebas en Chromium con Supabase simulado (ver abajo
 - `metas`, `colchon_movimientos`, `prestamos`, `prestamos_pagos`, `viajes`, `viajes_items`
 - Con `user_id` en vez de `usuario_id`: `user_gasto_plan`, `categoria_tipo`, `user_budget_mode`, `user_preferences`
 - No cambiar la estructura de las tablas sin permiso del usuario.
+
+## Cómo trabaja Carlos (su manera; apuntado el 17/12/2026 de los chats de nov–dic)
+
+- **Habla dictando por voz**: mensajes largos, con varias peticiones juntas y sin puntuación. Leerlos enteros, separar
+  cada petición y hacerlas todas. Si una frase es ambigua, elegir lo más razonable, decirlo y seguir (no parar a preguntar).
+- **No es técnico**: explicarle todo en español llano, sin jerga (nada de «commit», «rama», «RLS», «caché»): qué ha
+  cambiado en su pantalla, qué tiene que tocar él y qué no se pudo comprobar. Tablas pequeñas «antes / ahora» le sirven.
+- **Quiere rapidez y se enfada con las esperas largas**: avisarle cada pocos minutos de en qué se está; pruebas solo de
+  la pantalla tocada; la pasada completa una vez. Si algo se retrasa por un error propio, decírselo tal cual.
+- **Se publica sin preguntar** y se le enseñan capturas. Los errores propios se reconocen claro y se arreglan.
+- **Menos es más en pantalla**: le agobian muchos números. Quitar antes que añadir; lo secundario, plegado u oculto
+  (se oculta, no se borra, por si lo quiere de vuelta). Decisiones suyas: fuera «Salud financiera» de Inicio; fuera el
+  anillo de Estadísticas (los colores no decían qué era cada cosa: el nombre va junto a su barra); colchón oculto.
+- **Dinero, no porcentajes**: en Metas no quiere el % de ahorro como paso ni en primer plano; las cifras, en euros.
+- **Sus palabras**: «Ingreso» (no «Entra»), «Gastos reales», «Disponible» / «Saldo disponible» (no «Te quedan»),
+  «Meta» para lo que se le deja a una categoría. Gastado en rojo, plan y saldo en verde; pasado, en rojo.
+- **Botones que digan lo que hacen** y, si hace falta, una línea que lo explique. No le gustan las acciones automáticas
+  que deciden por él («Cubrir con lo que sobra» le daba fallos: se quitó; ahora elige él de qué categoría sale).
+- **Cifras exactas**: si dos números de la misma pantalla no cuadran, lo nota. Céntimos a la vista donde se comparan.
+- **El inglés, al final** en una sesión aparte (no traducir en cada cambio).
+- **Pasos en Netlify, Supabase, Google Cloud, GitHub**: los hace con la extensión de Chrome de Claude; darle un prompt
+  listo para pegar (que pare ante contraseñas o secretos). No pedirle que copie y pegue enlaces o claves en el chat.
+- **Su cuenta de la app** (la única que importa extractos) es de Gmail y va SIN punto. El repositorio es público: nunca
+  escribir su correo ni datos reales suyos aquí; solo la huella (ver js/comun.js).
+- Sus otros proyectos (alfrega.es, CosturModa, el panel de captación «Gestión») están en el repo privado `estetica-web`.
 
 ## Convenciones
 

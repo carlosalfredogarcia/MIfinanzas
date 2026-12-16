@@ -61,13 +61,25 @@ El recorrido que hace el usuario hoy, y que el diseño debe convertir en pasos c
   sigue en el HTML con `hidden` y los datos de `colchon_movimientos` no se tocan. No volver a
   mostrarlo sin que lo pida.
 
-## Plan guiado (23/11/2026, pedido por el usuario)
+## Plan guiado: cómo está hoy (16/12/2026; cada punto lo pidió Carlos)
 
-- El botón «Planifica tu ahorro» abre primero **«¿Cuánto quieres ahorrar cada mes?»** (Básico 10 %, Equilibrado 15 %,
-  Ahorrador 25 % o «A tu medida» en % o en €; si no hay ingresos, los pide ahí). Después, categoría por categoría.
-- Al terminar sale el **banner «Tu plan»** arriba de Tu plan y en Tu meta: ahorro del plan frente al objetivo y «Revisar».
-- **Quien entra sin meses cerrados**: tarjeta «Aún no tenemos tus gastos» con cómo funciona la app (apuntar → plan →
-  meta) y plan con lo que cree que gasta (categorías más comunes, sin medias). Cuando registre gastos, se habla con base.
+- «Planifica tus gastos» (o la tarjeta «💪 Disponible con tu plan») abre el plan a pantalla completa **directamente en
+  la primera categoría**. NO se pasa antes por el % de ahorro: esa pantalla («¿Cuánto quieres ahorrar cada mes?»,
+  10/15/25 % o a medida en % o €) queda en segundo plano («← Objetivo de ahorro» y el botón «objetivo de ahorro ✏️»)
+  y solo sale primero si aún no hay ingreso escrito. El medidor del objetivo va plegado en una línea y habla en dinero.
+- **Cada categoría planifica y sigue a la vez**: número grande = «meta al mes» (editable, − / +); debajo «Gastado este
+  mes» y «Disponible» (en rojo «Te has pasado» si la meta queda por debajo); si se pasó, «Subir la meta a X» y
+  «Cubrir con otra categoría» (abre el reparto donde elige él); «Ver gastos (n)». Arriba, «Disponible este mes» de todo.
+- Ocultos (no borrados): atajos «Como siempre / −10 % / −25 % / La mitad / Nada» y «Necesario / Opcional».
+- Al terminar: tarjeta «Disponible con tu plan» en Tu plan (segunda, tras la de gastos reales) y en Tu meta.
+- **Tu plan**: «Disponible con tus gastos reales» (Ingreso en recuadro con lápiz y «↺ Restablecer» / Gastos reales).
+- **Seguimiento** (pestaña, pendiente de decidir si se quita): pasadas en tarjeta roja con «Cubrir el gasto con otra
+  categoría» y «Planificar esta categoría»; «Saldo disponible» (gastado en rojo vs plan en verde) pegado a las que
+  tienen saldo; cada categoría en su cajita con casilla «Saldo» y «Ver gastos». Sin «Cubrir con lo que sobra» ni
+  «Cubrir todo» (le daban fallos). El plan va en euros enteros y lo gastado con céntimos: al cubrir, la pasada sube
+  hasta `Math.ceil(gastado)`.
+- **Quien entra sin meses cerrados**: «Aún no tenemos tus gastos», cómo funciona la app y plan con lo que cree que gasta.
+- Ojo: las escrituras a Supabase necesitan `.then()`/`await` (sin eso no se envían: así se perdía el ingreso).
 
 ## Contrato técnico (no romper)
 
