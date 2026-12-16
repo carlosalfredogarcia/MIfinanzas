@@ -1243,3 +1243,41 @@ input[type=number] { -moz-appearance: textfield; }
 .pg-obj { white-space: nowrap; }
 .pg-hoy-l { white-space: nowrap; }
 .pg-ant { font-size: 13.5px; line-height: 1.2; padding: 0 6px; }
+
+/* Plan + seguimiento en la misma pantalla (16/12) */
+.pg-resumen { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 8px 18px 0; padding: 10px 14px; border-radius: 14px; background: #111827; border: 1px solid rgba(16,185,129,.4); }
+.pg-resumen.neg { border-color: rgba(239,68,68,.5); }
+.pg-resumen span { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--subtext); }
+.pg-resumen b { font-size: 20px; font-weight: 800; color: var(--green-txt); margin-left: auto; }
+.pg-resumen.neg b { color: var(--red-txt); }
+.pg-resumen small { flex-basis: 100%; font-size: 12px; font-weight: 600; color: var(--subtext); text-align: right; }
+.pg-emoji { font-size: 44px; margin-top: 0; }
+.pg-importe { margin-top: 12px; }
+.pg-al-mes { margin-bottom: 12px; }
+.pg-seg { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; }
+.pg-seg-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pg-seg-caja { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: #111827; border: 1px solid var(--border); text-align: left; }
+.pg-seg-caja small { font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--subtext); }
+.pg-seg-caja b { font-size: 20px; font-weight: 800; color: var(--text); }
+.pg-seg-caja.pos { border-color: rgba(16,185,129,.45); } .pg-seg-caja.pos b { color: var(--green-txt); }
+.pg-seg-caja.neg { border-color: rgba(239,68,68,.55); background: rgba(239,68,68,.10); } .pg-seg-caja.neg b { color: var(--red-txt); }
+.pg-seg-barra { height: 8px; border-radius: 999px; background: #1f2937; overflow: hidden; }
+.pg-seg-barra i { display: block; height: 100%; border-radius: 999px; background: #10b981; transition: width .35s; }
+.pg-seg-barra.cerca i { background: #f59e0b; } .pg-seg-barra.over i { background: #ef4444; }
+.pg-seg-btns { display: flex; flex-direction: column; gap: 8px; }
+.pg-seg-btns button { padding: 12px; border-radius: 12px; font: 800 14px 'Manrope', sans-serif; cursor: pointer; }
+.pg-seg-subir { border: 0; color: #fff; background: linear-gradient(110deg, #10b981, #14b8a6 60%, #6366f1); }
+.pg-seg-cubrir { border: 1px solid rgba(255,255,255,.14); background: none; color: var(--text); }
+.pg-seg-ver { align-self: center; border: 0; background: rgba(255,255,255,.06); color: #cbd5e1; font: 800 12.5px 'Manrope', sans-serif; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+.pg-seg-movs { display: flex; flex-direction: column; text-align: left; border: 1px solid var(--border); border-radius: 14px; background: #111827; padding: 4px 12px; }
+.pg-seg-movs > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 13.5px; font-weight: 700; }
+.pg-seg-movs > div:last-child { border-bottom: 0; }
+.pg-seg-movs span { display: flex; flex-direction: column; min-width: 0; }
+.pg-seg-movs small { font-size: 11.5px; font-weight: 600; color: var(--subtext); }
+.pg-seg-movs b { color: var(--red-txt); white-space: nowrap; }
+/* El medidor del objetivo de ahorro, plegado: solo «Tu plan: X · baja Y más» y el botón del objetivo */
+.pg-med { padding: 8px 12px; }
+.pg-med:not(.abierto) .pg-hoy-l, .pg-med:not(.abierto) .pg-hoy, .pg-med:not(.abierto) .pg-med-meta, .pg-med:not(.abierto) .pg-med-barra { display: none; }
+.pg-med:not(.abierto) .pg-med-top { float: right; margin-left: 8px; }
+.pg-med:not(.abierto) .pg-med-pie { margin-top: 0; min-height: 30px; }
+.pg-resumen { margin-top: 6px; }

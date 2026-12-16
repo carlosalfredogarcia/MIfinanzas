@@ -138,8 +138,22 @@ module.exports = [
       t.ok(!(await pg.$eval('.pg-med-meta', e => e.textContent)).includes('%'), 'El medidor sigue hablando en %')
       t.contiene(await pg.$eval('.pg-hoy', e => e.textContent), '€')
       const nombre1 = await pg.$eval('.pg-cuerpo .pg-nom', e => e.textContent), antes = await pct()
-      await pg.click('.pg-chip:has-text("La mitad")'); await pg.waitForTimeout(300)
+      // Plan y seguimiento en la misma pantalla: sin atajos ni Necesario/Opcional; gastado y disponible de la categoría
+      t.ok(!(await pg.isVisible('.pg-chips')) && !(await pg.isVisible('.pg-tipo')), 'Siguen los atajos o Necesario/Opcional')
+      t.contiene(await pg.$eval('.pg-resumen', e => e.textContent), 'Disponible este mes')
+      t.contiene(await pg.$eval('.pg-seg', e => e.textContent), 'Gastado este mes')
+      t.contiene(await pg.$eval('.pg-seg', e => e.textContent), 'Disponible')
+      // Si la meta queda por debajo de lo gastado: en rojo, con «Subir la meta» y «Cubrir con otra categoría»
+      await pg.fill('.pg-inp', '400'); await pg.waitForTimeout(300)
       t.ok(await pct() < antes, 'Bajar la categoría no baja el % de gastos')
+      t.contiene(await pg.$eval('.pg-seg-caja.neg', e => e.textContent), 'Te has pasado')
+      t.ok(await pg.isVisible('.pg-seg-cubrir'), 'No sale «Cubrir con otra categoría»')
+      await pg.click('.pg-seg-ver'); await pg.waitForTimeout(200)
+      t.ok(await pg.isVisible('.pg-seg-movs'), 'Ver gastos no abre')
+      await pg.click('.pg-seg-subir'); await pg.waitForTimeout(300)
+      t.igual(await pg.inputValue('.pg-inp'), '418')
+      t.ok(!(await pg.$('.pg-seg-caja.neg')), 'Sigue pasada tras subir la meta')
+      await pg.fill('.pg-inp', '400'); await pg.waitForTimeout(300)
       t.contiene(await pg.$eval('.pg-gastos', e => e.textContent), 'Tu plan')
       t.contiene(await pg.$eval('.pg-med-meta', e => e.textContent), 'no pueden pasar de')
       t.ok(await pg.$eval('.pg-plan', e => e.classList.contains('late')), 'La cifra del plan no late al cambiar')
@@ -166,7 +180,7 @@ module.exports = [
       await pg.click('.pg-saltos button >> nth=3'); await pg.waitForTimeout(400)
       t.contiene(await pg.$eval('.pg-cuenta', e => e.textContent), '4 de ')
       // Consejo sincero si se baja mucho
-      await pg.click('.pg-chip:has-text("Nada")'); await pg.waitForTimeout(300)
+      await pg.fill('.pg-inp', '0'); await pg.waitForTimeout(300)
       t.ok(await pg.$eval('.pg-aviso', e => e.classList.contains('ojo') || e.textContent === ''), 'Sin aviso al bajar a 0')
       // Terminar: sale el banner «Tu plan» en Tu plan y en Tu meta
       await pg.evaluate(() => irPlanGuiado(filasPlan().length - 1)); await pg.waitForTimeout(300)

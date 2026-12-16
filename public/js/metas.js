@@ -1091,6 +1091,7 @@ async function confirmarRedistrib() {
   }
   cerrarRedistrib()
   actualizarPlanificador()
+  if (_pg && !_pg.hidden && _pgIdx >= 0) pintarPlanGuiado()
   toast(`Listo: ${fmt(totalTransferido)} colocados en otras categorías`, 'ok', 3000)
 }
 
@@ -2552,7 +2553,7 @@ function realismoModal() {
 document.getElementById('m-monto').addEventListener('input', realismoModal)
 
 // ── Paso 2 guiado: una pantalla por categoría (Siguiente / Anterior), y desde la lista a una en concreto ──
-let _pg = null, _pgIdx = 0, _pgUltimoGas = null
+let _pg = null, _pgIdx = 0, _pgUltimoGas = null, _pgMovsAbiertos = false
 const filasPlan = () => [...document.querySelectorAll('#gastos-lista-plan .var-row')].filter(r => r._planCat && r.querySelector('.variable-input'))
 function montarPlanGuiado() {
   if (_pg) return
@@ -2586,6 +2587,7 @@ function montarPlanGuiado() {
       </div>
       <p class="pg-a-nota"></p>
     </div>
+    <div class="pg-resumen num" aria-live="polite"></div>
     <div class="pg-saltos" role="group" aria-label="Ir a una categoría"></div>
     <div class="pg-cuerpo">
       <div class="pg-emoji" aria-hidden="true"></div>
@@ -2596,7 +2598,8 @@ function montarPlanGuiado() {
         <label><input class="pg-inp num" type="number" inputmode="decimal" enterkeyhint="next" aria-label="Lo que le dejas al mes"><span class="pg-mon"></span></label>
         <button type="button" class="pg-mas" aria-label="Subir 10">+</button>
       </div>
-      <p class="pg-al-mes">al mes</p>
+      <p class="pg-al-mes">meta al mes</p>
+      <div class="pg-seg" aria-live="polite"></div>
       <div class="pg-chips"></div>
       <div class="pg-tipo" role="group" aria-label="Tipo de gasto"><button type="button" data-tipo="necesario">Necesario</button><button type="button" data-tipo="opcional">Opcional</button></div>
       <p class="pg-aviso" aria-live="polite"></p>
@@ -2702,8 +2705,9 @@ function cerrarPlanGuiado() {
 function irPlanGuiado(i) {
   const n = filasPlan().length
   _pgIdx = Math.max(-1, Math.min(n - 1, i))
+  _pgMovsAbiertos = false
   const enAhorro = _pgIdx === -1
-  ;['.pg-med', '.pg-saltos', '.pg-cuerpo'].forEach(c => { _pg.querySelector(c).hidden = enAhorro })
+  ;['.pg-med', '.pg-resumen', '.pg-saltos', '.pg-cuerpo'].forEach(c => { _pg.querySelector(c).hidden = enAhorro })
   _pg.querySelector('.pg-ahorro').hidden = !enAhorro
   if (enAhorro) {
     pintarAhorroPG()
@@ -2733,13 +2737,33 @@ function pintarPlanGuiado(escribiendo) {
   q('.pg-media').innerHTML = media ? `Tu media real: <b>${fmt(media)}</b> al mes${mesesBase.length ? ` <small>(${mesesBase.slice().reverse().join(', ')})</small>` : ''}` : sinHistoria() ? '¿Cuánto crees que gastas aquí al mes?' : 'Aún no tienes gastos aquí'
   if (!escribiendo) q('.pg-inp').value = Math.round(val)
   q('.pg-mon').textContent = window.moneda || '€'
-  const opciones = [['Como siempre', media], ['−10 %', Math.round(media * 0.9 / 5) * 5], ['−25 %', Math.round(media * 0.75 / 5) * 5], ['La mitad', Math.round(media / 2 / 5) * 5], ['Nada', 0]]
-    .filter(([, v], k, a) => k === 0 || (media > 0 && a.findIndex(x => x[1] === v) === k))
-  q('.pg-chips').hidden = !media
-  q('.pg-chips').innerHTML = opciones.map(([t, v]) => `<button type="button" class="pg-chip${Math.round(val) === v ? ' on' : ''}" data-v="${v}">${t}<small class="num">${fmt(v)}</small></button>`).join('')
-  q('.pg-chips').querySelectorAll('[data-v]').forEach(b => { b.onclick = () => ponerValorPG(+b.dataset.v) })
-  const tipo = categoriaTipos[cat] ?? 'opcional'
-  q('.pg-tipo').querySelectorAll('[data-tipo]').forEach(b => b.classList.toggle('on', b.dataset.tipo === tipo))
+  // Planificar y seguir en la misma pantalla (16/12): fuera los atajos («Como siempre», −10 %…) y Necesario/Opcional
+  // (ocultos por ahora); en su lugar, lo gastado este mes y lo disponible de la categoría, con la meta editable arriba
+  q('.pg-chips').hidden = true
+  q('.pg-tipo').hidden = true
+  const real = gastosRealMes[cat] || 0, disp = val - real, pasada = disp < -0.004
+  const movs = (movsRealMes[cat] || []).slice().sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''))
+  const pctGas = val > 0 ? Math.min(100, real / val * 100) : (real > 0 ? 100 : 0)
+  q('.pg-seg').innerHTML = `
+    <div class="pg-seg-fila">
+      <div class="pg-seg-caja"><small>Gastado este mes</small><b class="num">${fmt(real, 2)}</b></div>
+      <div class="pg-seg-caja ${pasada ? 'neg' : 'pos'}"><small>${pasada ? 'Te has pasado' : 'Disponible'}</small><b class="num">${pasada ? '−' : ''}${fmt(Math.abs(disp), 2)}</b></div>
+    </div>
+    <div class="pg-seg-barra${pasada ? ' over' : pctGas > 85 ? ' cerca' : ''}" aria-hidden="true"><i style="width:${pctGas.toFixed(1)}%"></i></div>
+    ${pasada ? `<div class="pg-seg-btns">
+      <button type="button" class="pg-seg-subir">Subir la meta a ${fmt(Math.ceil(real))}</button>
+      <button type="button" class="pg-seg-cubrir">Cubrir con otra categoría</button></div>` : ''}
+    ${movs.length ? `<button type="button" class="pg-seg-ver" aria-expanded="${_pgMovsAbiertos}">Ver gastos (${movs.length}) <span aria-hidden="true">${_pgMovsAbiertos ? '▴' : '▾'}</span></button>
+      <div class="pg-seg-movs"${_pgMovsAbiertos ? '' : ' hidden'}>${movs.map(m => `<div><span>${MF.esc(m.label || nombreCat(cat))}<small>${_diaMesSeg(m.fecha)}</small></span><b class="num">${fmt(m.monto, 2)}</b></div>`).join('')}</div>` : ''}`
+  const bSubir = q('.pg-seg-subir'), bCubrir = q('.pg-seg-cubrir'), bVer = q('.pg-seg-ver')
+  if (bSubir) bSubir.onclick = () => ponerValorPG(Math.ceil(real))
+  if (bCubrir) bCubrir.onclick = () => { const k = _redistribTodas.findIndex(x => x.cat === cat); if (k >= 0) abrirRedistrib(k) }
+  if (bVer) bVer.onclick = () => { _pgMovsAbiertos = !_pgMovsAbiertos; pintarPlanGuiado() }
+  // Resumen del mes: lo disponible de todo (lo mismo que «Saldo disponible» de Seguimiento)
+  const planTotal = _redistribTodas.reduce((t, x) => t + x.estimado, 0), gastadoTotal = _redistribTodas.reduce((t, x) => t + x.real, 0)
+  const quedan = planTotal - gastadoTotal
+  q('.pg-resumen').className = 'pg-resumen num ' + (quedan < 0 ? 'neg' : 'pos')
+  q('.pg-resumen').innerHTML = `<span>Disponible este mes</span><b>${quedan < 0 ? '−' : ''}${fmt(Math.abs(quedan), 2)}</b><small>${fmt(gastadoTotal, 2)} gastado de ${fmt(planTotal, 2)}</small>`
   const aviso = q('.pg-aviso'), ahorra = media - val, suave = Math.round(media * 0.75 / 5) * 5
   let txt = '', clase = ''
   if (media >= 20 && val === 0) { txt = `Tu media aquí es ${fmt(media)}. Dejarlo en 0 es muy difícil de cumplir: ponle algo realista. Un plan que se cumple es el que funciona.`; clase = 'ojo' }
@@ -2758,6 +2782,8 @@ function pintarPlanGuiado(escribiendo) {
   const tope = Math.max(ing, gas, hoy, 1) * 1.04
   const med = q('.pg-med')
   med.className = 'pg-med ' + (!ing ? 'cerca' : gas <= maxGas + 1 ? 'ok' : gas > ing ? 'mal' : 'cerca')
+  // Plegado en una línea; el detalle (gasto medio, barra y objetivo) se ve al tocar «objetivo de ahorro»
+  med.classList.toggle('abierto', !q('.pg-meta').hidden)
   q('.pg-hoy-l').textContent = hoy ? 'Gasto medio hoy' : 'Aún sin gastos medios'
   q('.pg-hoy').textContent = hoy ? fmt(hoy) : ''
   q('.pg-obj').innerHTML = `objetivo de ahorro <span aria-hidden="true">✏️</span>`
