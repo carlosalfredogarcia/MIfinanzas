@@ -4,6 +4,22 @@
 
 - Tareas pendientes: `PENDIENTES.md` (leer al empezar; actualizar al terminar algo).
 
+# REGLA FIJA: las notas, siempre al día (lo pidió Carlos el 17 dic 2026)
+
+Todo lo que sabe un chat se pierde cuando se cierra: **lo único que queda es lo que está escrito en este repositorio.**
+Por eso, en cada chat:
+
+1. **Con cada cambio terminado, se actualizan las notas en ese mismo momento**, antes de darlo por hecho: qué tiene hoy
+   el proyecto, qué se hizo (con la fecha) y qué falta. No se deja «para el final».
+2. **La manera de trabajar de Carlos también se apunta.** Si en el chat dice cómo quiere algo («hazlo siempre así»,
+   «esto no me gusta», un precio, una decisión, una preferencia), se escribe en las notas al momento, para que el
+   siguiente chat lo sepa sin que él lo repita.
+3. **Al terminar cada tarea, decirle a Carlos en una línea qué notas se actualizaron.** Si no se actualizó ninguna, decir por qué.
+4. Si al empezar se ve que las notas están viejas o les falta algo, **ponerlas al día antes de seguir** y avisarle.
+
+En este repositorio las notas son: este `CLAUDE.md` (el mapa de abajo y las convenciones) y `PENDIENTES.md`.
+Si se añade una pantalla, una carpeta o una regla nueva, se actualiza el mapa de abajo.
+
 # Mapa del proyecto (léelo antes de abrir archivos grandes)
 
 App de finanzas personales: HTML + CSS + JS sin framework, Supabase (base de datos y sesión) y Netlify.
