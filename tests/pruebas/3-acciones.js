@@ -247,6 +247,13 @@ module.exports = [
       t.igual(await voz(unido), { fecha: '2026-10-03', monto: 45, descripcion: 'Mercadona', tipo: 'gasto', pista: 'supermercado' })
       // iPhone y ordenador mandan trozos nuevos: se juntan
       t.igual(await pg.evaluate(() => window.mfApunte.unirVoz(['doce euros', 'pan'])), 'doce euros pan')
+      // Céntimos dichos de todas las formas (16/12: «doce cincuenta» apuntaba 62 y «12 euros 50», 12)
+      const CENTIMOS = [['12,50 euros Mercadona', 12.5], ['12 con 50 Mercadona', 12.5], ['12 euros con 50 Mercadona', 12.5], ['12 euros 50 Mercadona', 12.5],
+        ['12 euros y 50 céntimos Mercadona', 12.5], ['doce euros cincuenta pan', 12.5], ['doce cincuenta pan', 12.5], ['dos cincuenta café', 2.5], ['12 50 pan', 12.5],
+        ['12 coma 5 pan', 12.5], ['doce con cinco pan', 12.05], ['3 euros con 5 céntimos pan', 3.05], ['noventa céntimos chicle', 0.9], ['0,99 chicle', 0.99],
+        ['cuarenta y cinco con noventa y nueve gasolina', 45.99], ['1.250,75 alquiler', 1250.75], ['mil doscientos con cincuenta alquiler', 1200.5], ['25 euros Mercadona', 25]]
+      for (const [frase, monto] of CENTIMOS) t.igual((await voz(frase)).monto, monto, frase)
+      t.igual((await voz('12 euros y 50 céntimos Mercadona')).descripcion, 'Mercadona')
       // Si lo dicho es un ingreso, la hoja pasa a ingreso
       await pg.evaluate(() => { window.__FRASE = 'me pagaron la nómina 1300 euros' })
       await pg.click('.mfa-voz'); await pg.waitForTimeout(300); await pg.click('.mfa-voz'); await pg.waitForTimeout(600)

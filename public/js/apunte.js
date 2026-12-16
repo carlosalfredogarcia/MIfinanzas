@@ -488,19 +488,50 @@
     veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90,
     cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900, mil: 1000 }
   const sinTilde = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  // «treinta y cinco» → «35»; «doce con cincuenta» y «12 con 50» → «12,50»
+  // Números dichos con palabras → cifras, cada número por separado: «treinta y cinco» → «35», pero
+  // «doce cincuenta» → «12 50» y «dos cincuenta» → «2 50» (antes se sumaban: 62 y 52)
   function cifras(txt) {
-    let t = sinTilde(txt).replace(/(\d)\s*(?:euros?|€)?\s*(?:con|coma)\s*(\d{1,2})\b/g, '$1,$2')
-    t = t.replace(new RegExp(`\\b(?:${Object.keys(UNIDADES).join('|')})(?:\\s+(?:y\\s+)?(?:${Object.keys(UNIDADES).join('|')}))*\\b`, 'g'), m => {
-      let total = 0, parcial = 0
-      for (const w of m.split(/\s+/)) {
-        if (w === 'y') continue
-        const v = UNIDADES[w]
-        if (v === 1000) { total += (parcial || 1) * 1000; parcial = 0 } else parcial += v
+    const palabras = sinTilde(txt).split(/\s+/), fuera = []
+    let total = 0, parcial = 0, abierto = false, conMil = false
+    const cerrar = () => { if (abierto) fuera.push(String(total + parcial)); total = 0; parcial = 0; abierto = false; conMil = false }
+    for (let i = 0; i < palabras.length; i++) {
+      const cruda = palabras[i], w = cruda.replace(/[.,;:!?¿¡]+$/, ''), v = UNIDADES[w]
+      if (v === undefined) {
+        // «y» solo une decenas con unidades: «treinta y cinco»
+        const sig = UNIDADES[(palabras[i + 1] || '').replace(/[.,;:!?¿¡]+$/, '')]
+        if (w === 'y' && abierto && parcial % 100 >= 30 && parcial % 10 === 0 && sig >= 1 && sig <= 9) continue
+        cerrar(); fuera.push(cruda); continue
       }
-      return String(total + parcial)
-    })
-    return t.replace(/(\d)\s*(?:euros?|€)?\s*(?:con|coma)\s*(\d{1,2})\b/g, '$1,$2')
+      const resto = parcial % 100
+      const cabe = v === 1000 ? !conMil
+        : v >= 100 ? parcial === 0
+        : v >= 10 ? resto === 0
+        : resto === 0 || (resto >= 30 && resto % 10 === 0)
+      if (abierto && !cabe) cerrar()
+      abierto = true
+      if (v === 1000) { total = (parcial || 1) * 1000; parcial = 0; conMil = true } else parcial += v
+      if (cruda !== w) { cerrar(); fuera.push(cruda.slice(w.length)) }
+    }
+    cerrar()
+    return fuera.join(' ').replace(/\s+([.,;:!?])/g, '$1')
+  }
+  // El importe dicho, con sus céntimos, de todas las formas en que se dice (texto ya con cifras):
+  // «12,50» · «12 con 50» · «12 euros con 50 céntimos» · «12 euros y 50» · «12 euros 50» · «12 50» · «12 coma 5» · «90 céntimos»
+  function importeDicho(t) {
+    const EUR = '(?:euros?|eur|€)', CENT = '(?:centimos?|cts?|centavos?)'
+    const centimos = c => (c.length === 1 ? '0' + c : c)   // «con cinco» son 5 céntimos: ,05
+    t = t.replace(/\b(\d{1,3})((?:\.\d{3})+)(?=,\d|\b)/g, (m, a, b) => a + b.replace(/\./g, ''))   // 1.250,75 → 1250,75
+    let m
+    if ((m = t.match(new RegExp(`(\\d+)\\s*${EUR}?\\s*coma\\s*(\\d{1,2})\\b`)))) return [parseFloat(m[1] + '.' + m[2]), t.replace(m[0], ' ')]
+    if ((m = t.match(new RegExp(`(\\d+)\\s*${EUR}?\\s*con\\s*(\\d{1,2})\\b(?:\\s*${CENT})?`)))) return [parseFloat(m[1] + '.' + centimos(m[2])), t.replace(m[0], ' ')]
+    if ((m = t.match(new RegExp(`(\\d+)\\s*${EUR}\\s*(?:y\\s*)?(\\d{1,2})\\b(?:\\s*${CENT})?(?![.,]?\\d)`)))) return [parseFloat(m[1] + '.' + centimos(m[2])), t.replace(m[0], ' ')]
+    if ((m = t.match(new RegExp(`(\\d+)\\s*y\\s*(\\d{1,2})\\s*${CENT}`)))) return [parseFloat(m[1] + '.' + centimos(m[2])), t.replace(m[0], ' ')]
+    if ((m = t.match(new RegExp(`(\\d+)[.,](\\d{1,2})\\b(?!\\d)`)))) return [parseFloat(m[1] + '.' + m[2]), t.replace(m[0], ' ')]
+    if ((m = t.match(new RegExp(`\\b(\\d{1,2})\\s*${CENT}`)))) return [parseFloat('0.' + centimos(m[1])), t.replace(m[0], ' ')]
+    // Dos números seguidos: «doce cincuenta» → 12,50 (el segundo, de dos cifras)
+    if ((m = t.match(/\b(\d+)\s+(\d{2})\b(?![.,]?\d)/))) return [parseFloat(m[1] + '.' + m[2]), t.replace(m[0], ' ')]
+    if ((m = t.match(/(\d+)/))) return [parseFloat(m[1]), t.replace(m[0], ' ')]
+    return [null, t]
   }
   const PALABRAS_VACIAS = /\b(?:he|gaste|gastado|gastao|pague|pagado|compre|comprado|en|el|la|los|las|de|del|un|una|por|para|euros?|eur|€|hoy|ayer|me|ha|costado|salio|son|fueron|y|con|al|pagaron|han|ingresaron|cobre|cobrado|recibi)\b/g
   const PISTAS = [[/mercadona|carrefour|lidl|aldi|\bdia\b|supermercado|super\b|compra/, 'supermercado'], [/gasolin|repsol|cepsa|galp|diesel|combustible/, 'gasolina'],
@@ -534,12 +565,12 @@
     const t = sinFecha
     const r = {}
     if (fecha) r.fecha = fecha
-    const imp = t.match(/(\d+(?:[.,]\d{1,2})?)/)
-    if (imp) r.monto = leerNum(imp[1])
+    const [monto] = importeDicho(t)
+    if (monto !== null && !isNaN(monto)) r.monto = monto
     // El concepto, con sus tildes: lo dicho sin cifras ni palabras de relleno
     const resto = String(txt || '').split(/\s+/).filter(w => {
       const b = sinTilde(w).replace(/[.,;:!?¿¡]/g, '')
-      return b && !/^\d/.test(b) && !UNIDADES[b] && !/^(?:y|con|coma|dia|pasado|anteayer|antes)$/.test(b) && !DIAS_SEMANA.includes(b) && !MESES_VOZ.includes(b) && b.replace(PALABRAS_VACIAS, '').trim() !== ''
+      return b && !/^\d/.test(b) && !UNIDADES[b] && !/^(?:y|con|coma|dia|pasado|anteayer|antes|centimos?|cts?|centavos?|€)$/.test(b) && !DIAS_SEMANA.includes(b) && !MESES_VOZ.includes(b) && b.replace(PALABRAS_VACIAS, '').trim() !== ''
     }).join(' ').replace(/[.,;:!?¿¡]+$/, '').trim()
     if (resto) r.descripcion = bonito(resto)
     r.tipo = /\b(?:cobre|cobrado|me pagaron|me han pagado|recibi|ingreso|nomina|me ingresaron)\b/.test(t) ? 'ingreso' : 'gasto'
