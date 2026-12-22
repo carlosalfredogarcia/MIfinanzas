@@ -2,6 +2,9 @@
 
 ## URGENTE · Seguridad (2 dic 2026)
 
+- **22 dic**: Supabase volvió a avisar por correo (aviso del 20 dic, «Table publicly accessible»): sigue SIN ejecutarse
+  el SQL de abajo. Se le explicó a Carlos por qué pasa y se le dio el prompt para que lo ejecute con la extensión de Chrome.
+
 - [ ] **Ejecutar `supabase/migrations/rls_cinco_tablas.sql`** en el SQL Editor del proyecto «Mifinanzas»: pone el candado (RLS) a 5 tablas que estaban abiertas a cualquiera (aviso de Supabase del 28 nov): `colchon_movimientos`, `viajes`, `viajes_items`, `prestamos` y `prestamos_pagos`. Cada usuario ve solo lo suyo (por `usuario_id`). Probado en local. Antes de ejecutarlo, mirar con la consulta de solo leer que no tengan ya otras reglas abiertas ni filas sin `usuario_id`.
 - [ ] Avisos menores del mismo informe: la función `generar_gastos_fijos` sin `search_path` fijo, y la protección contra contraseñas filtradas desactivada en Auth (en el plan gratis puede no estar disponible).
 
